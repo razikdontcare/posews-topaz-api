@@ -246,7 +246,7 @@ function createUrlService({
    *
    * @param {{ body: unknown, signal?: AbortSignal }} request
    */
-  async function receiveUrl({ body, signal } = {}) {
+  async function receiveUrl({ body, signal, jobId = randomUUID() } = {}) {
     if (!config.allowUrlJobs) {
       throw errors.urlNotAllowed(
         'Creating jobs from a URL is disabled on this server (ALLOW_URL_JOBS=false).',
@@ -259,7 +259,6 @@ function createUrlService({
     }
 
     const fields = normalizeFields(body);
-    const jobId = randomUUID();
     const log = logger?.withJob ? logger.withJob(jobId) : logger;
     const tempDir = paths.jobTempDir(jobId);
 

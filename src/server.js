@@ -12,8 +12,10 @@ const { config } = require('./config/env');
 const { createLogger } = require('./utils/logger');
 const { createContainer } = require('./container');
 const startup = require('./startup');
+const { startPoseWorker, workerConfig } = require('./services/pose-worker');
 
 async function main() {
+  const remote = workerConfig(process.env);
   const logger = createLogger({
     level: config.logLevel,
     toFile: config.logToFile,
@@ -75,10 +77,12 @@ async function main() {
 
   logger.info(`listening on http://${config.host}:${config.port} (health: /health)`);
 
+  const stopPolling = remote ? startPoseWorker(container, remote) : null;
   let shuttingDown = false;
   const shutdown = async (signal) => {
     if (shuttingDown) return;
     shuttingDown = true;
+    stopPolling?.();
     logger.info(`received ${signal}, shutting down`);
 
     const hardExit = setTimeout(() => {

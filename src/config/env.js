@@ -231,7 +231,7 @@ function buildConfig() {
     serviceName: "video-upscaler-api",
 
     port: readInt("PORT", DEFAULTS.port, { min: 1, max: 65535 }),
-    host: readString("HOST", "0.0.0.0"),
+    host: process.env.POSE_WORKER_URL ? "127.0.0.1" : readString("HOST", "0.0.0.0"),
 
     // Filesystem layout
     projectRoot: PROJECT_ROOT,
